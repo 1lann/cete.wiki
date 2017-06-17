@@ -1,3 +1,3 @@
 Welcome to the Cete wiki!
 
-Here you can find examples and information regarding Cete.
+Find examples on the right sidebar. GoDocs available [here](https://godoc.org/github.com/1lann/cete).
