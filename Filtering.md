@@ -2,8 +2,9 @@ Filtering operates on `Range`s. It scans the range and skips any documents that 
 
 ## Definition
 ```go
-func (r *Range) Filter(filter func(doc Document) bool) *Range
+func (r *Range) Filter(filter func(doc Document) (bool, error)) *Range
 ```
+
 ## Example use
 
 ```go
@@ -35,8 +36,8 @@ func main() {
 	})
 
 	// Find who is older than 13
-	r := db.Table("people").All().Filter(func(doc cete.Document) bool {
-		return doc.QueryInt("Age") > 13
+	r := db.Table("people").All().Filter(func(doc cete.Document) (bool, error) {
+		return doc.QueryInt("Age") > 13, nil
 	})
 
 	var person Person
@@ -45,9 +46,20 @@ func main() {
 }
 ```
 
-## Advanced example use
+
 ```go
-r := db.Table("people").All().Filter(func(doc cete.Document) bool {
-	
+// Find whose name starts with Ash
+r := db.Table("people").All().Filter(func(doc cete.Document) (bool, error) {
+	return strings.HasPrefix(doc.QueryString("Name"), "Ash"), nil
 })
-``
+```
+
+```go
+// You can reference other tables in your filter and specify the number
+// of workers to use when filtering to speed up the filter.
+r := db.Table("people").All().Filter(func(doc cete.Document) (bool, error) {
+	var poke Pokemon
+	_, _, err := db.Table("pokemon").Index("trainer").One(doc.QueryString("Name"), &poke)
+	return poke.Name == "Pikachu", err
+}, 20) // <-- Note that the number of workers is specified here
+```
