@@ -1,6 +1,10 @@
-Filtering operates on `Range`s. It scans the range and skips any documents that the provided filter function returns false for. [GoDoc](https://godoc.org/github.com/1lann/cete#Range.Filter)
+Filtering operates on `Range`s. It scans the range and skips any documents that the provided filter function returns false for.
 
-Here's a simple example of filtering:
+## Definition
+```go
+func (r *Range) Filter(filter func(doc Document) bool) *Range
+```
+## Example use
 
 ```go
 package main
@@ -41,9 +45,9 @@ func main() {
 }
 ```
 
-A more advanced example with logic could be the following
+## Advanced example use
 ```go
 r := db.Table("people").All().Filter(func(doc cete.Document) bool {
-	return doc.QueryInt("Age") > 13
+	
 })
 ``
